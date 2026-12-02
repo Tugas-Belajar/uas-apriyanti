@@ -2,13 +2,13 @@
 
 Aplikasi PHP native dengan pola folder/class sesuai materi MVC dan akhiran NIM 002: `controller/c_master/Penyewa_C002.php`, `model/m_master/Penyewa_M002.php`, dan view `penyewaview002.php`, `create_penyewaview002.php`, serta `update_penyewaview002.php`.
 
-## Menjalankan di XAMPP
+## Menjalankan di Laragon
 
-1. Salin folder proyek ini ke `xampp/htdocs/uts_apriyanti`.
-2. Jalankan Apache dan MySQL.
-3. Buka phpMyAdmin, impor file `database.sql`.
-4. Pastikan kredensial database pada `config/database.php` sesuai dengan instalasi lokal.
-5. Buka `http://localhost/uts_apriyanti/`.
+1. Salin folder proyek ini ke `C:\laragon\www\uts_apriyanti`.
+2. Buka Laragon, lalu klik **Start All** untuk menjalankan Apache dan MySQL.
+3. Klik **Database** (HeidiSQL) atau buka phpMyAdmin, lalu impor file `database.sql`.
+4. Pastikan kredensial database pada `config/database.php` sesuai dengan instalasi lokal (bawaan Laragon: user `root`, tanpa password).
+5. Buka `http://localhost/uts_apriyanti/` atau `http://uts_apriyanti.test/` (jika fitur *Auto Virtual Hosts* Laragon aktif).
 
 ## Fitur
 
