@@ -1,0 +1,14 @@
+CREATE DATABASE IF NOT EXISTS db_rental_mobil CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE db_rental_mobil;
+
+CREATE TABLE IF NOT EXISTS penyewa (
+    username VARCHAR(40) NOT NULL PRIMARY KEY,
+    password VARCHAR(255) NOT NULL,
+    nik CHAR(16) NOT NULL UNIQUE,
+    nm_lengkap VARCHAR(100) NOT NULL,
+    no_hp VARCHAR(20) NOT NULL,
+    alamat TEXT NOT NULL,
+    foto_ktp VARCHAR(255) DEFAULT NULL,
+    foto_sim VARCHAR(255) DEFAULT NULL,
+    dibuat_pada TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;

@@ -1,0 +1,23 @@
+# RodaKita — Data Penyewa
+
+Aplikasi PHP native dengan pola folder/class sesuai materi MVC dan akhiran NIM 002: `controller/c_master/Penyewa_C002.php`, `model/m_master/Penyewa_M002.php`, dan view `penyewaview002.php`, `create_penyewaview002.php`, serta `update_penyewaview002.php`.
+
+## Menjalankan di XAMPP
+
+1. Salin folder proyek ini ke `xampp/htdocs/uts_apriyanti`.
+2. Jalankan Apache dan MySQL.
+3. Buka phpMyAdmin, impor file `database.sql`.
+4. Pastikan kredensial database pada `config/database.php` sesuai dengan instalasi lokal.
+5. Buka `http://localhost/uts_apriyanti/`.
+
+## Fitur
+
+- Daftar, tambah, ubah, dan hapus data penyewa.
+- Informasi akun, NIK, nama, nomor handphone, dan alamat.
+- Unggah foto KTP dan SIM A/B (JPG/PNG, maksimum 3 MB per file).
+- Kata sandi di-hash dengan `password_hash`; query menggunakan prepared statement MySQLi.
+- Identitas mahasiswa ditampilkan di aplikasi: Apriyanti — NIM 2622520002 (akhiran 002).
+
+## Nama tabel dan kolom
+
+Tabel: `penyewa`. Kolom: `username`, `password`, `nik`, `nm_lengkap`, `no_hp`, `alamat`, `foto_ktp`, `foto_sim`, dan `dibuat_pada`.
