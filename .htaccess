@@ -1,0 +1,5 @@
+# Pertemuan 3: semua request diarahkan ke index.php (front controller)
+RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.*)$ index.php?url=$1 [B,QSA,L]

@@ -1,0 +1,10 @@
+.DS_Store
+# File unggahan pengguna
+img/*
+!img/.gitkeep
+!img/.htaccess
+uploads/*
+!uploads/.gitkeep
+!uploads/.htaccess
+# Template yang disalin manual (opsional)
+AdminLTE-3.2.0/

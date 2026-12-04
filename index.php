@@ -1,19 +1,38 @@
 <?php
-declare(strict_types=1);
-session_start();
-require_once __DIR__ . '/controller/c_master/Penyewa_C002.php';
+// Front Controller (Pertemuan 2-3): semua request masuk melalui file ini.
+require_once 'config/autoload.php';
+require_once 'config/routes.php';
+require_once 'config/config.php';
+require_once 'helper/url_helper.php';
 
-$controller = new Penyewa_C002();
-$action = $_GET['action'] ?? 'index';
-try {
-    switch ($action) {
-        case 'create': $controller->form(); break;
-        case 'edit': $controller->form($_GET['user_plg123'] ?? ''); break;
-        case 'save': if ($_SERVER['REQUEST_METHOD'] === 'POST') $controller->save(); else header('Location: index.php'); break;
-        case 'delete': if ($_SERVER['REQUEST_METHOD'] === 'POST') $controller->delete(); else header('Location: index.php'); break;
-        default: $controller->index();
-    }
-} catch (Throwable $e) {
-    http_response_code(500);
-    echo '<h1>Aplikasi belum terhubung ke database</h1><p>Import <code>database.sql</code> melalui phpMyAdmin lalu muat ulang halaman.</p>';
+// Routing: url = controller/method/parameter
+$url = trim($_GET['url'] ?? '', '/');
+if ($url === '') {
+    $url = $route['default_controller'] . '/' . $route['default_method'];
+}
+$segment = explode('/', $url);
+$controllerName = ucfirst($segment[0]);
+$method         = $segment[1] ?? $route['default_method'];
+$parameter      = $segment[2] ?? null;
+
+// Hanya class turunan Controller yang boleh dipanggil dari URL.
+if (!preg_match('/^[A-Za-z0-9_]+$/', $controllerName)
+    || !class_exists($controllerName)
+    || !is_subclass_of($controllerName, 'Controller')) {
+    http_response_code(404);
+    echo "Controller tidak ditemukan.";
+    exit;
+}
+
+$objController = new $controllerName();
+if (str_starts_with($method, '__') || !is_callable([$objController, $method])) {
+    http_response_code(404);
+    echo "Method tidak ditemukan.";
+    exit;
+}
+
+if ($parameter !== null) {
+    $objController->$method($parameter);
+} else {
+    $objController->$method();
 }

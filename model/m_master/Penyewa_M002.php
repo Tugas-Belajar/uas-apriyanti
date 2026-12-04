@@ -1,48 +1,64 @@
 <?php
-declare(strict_types=1);
-
-require_once __DIR__ . '/../../config/database.php';
-
-final class Penyewa_M002
+class Penyewa_M002 extends Model
 {
-    public static function all(): array
+    function datapenyewa()
     {
-        $result = db()->query('SELECT user_plg123, Nik123, nm_lngkp123, no_hp123, almt_lngkp123, ft_ktp, ft_sim_a FROM penyewa ORDER BY nm_lngkp123');
-        return $result->fetch_all(MYSQLI_ASSOC);
+        $sql = $this->db->prepare("SELECT user_plg123, Nik123, nm_lngkp123, no_hp123, almt_lngkp123,
+            ft_ktp, ft_sim_a FROM penyewa ORDER BY nm_lngkp123");
+        $sql->execute();
+        return $sql->get_result()->fetch_all(MYSQLI_ASSOC);
     }
 
-    public static function find(string $userPlg): ?array
+    public function cekuser($user_plg)
     {
-        $stmt = db()->prepare('SELECT * FROM penyewa WHERE user_plg123 = ?');
-        $stmt->bind_param('s', $userPlg);
-        $stmt->execute();
-        $row = $stmt->get_result()->fetch_assoc();
-        return $row ?: null;
+        $sql = $this->db->prepare("SELECT user_plg123 FROM penyewa WHERE user_plg123 = ?");
+        $sql->bind_param("s", $user_plg);
+        $sql->execute();
+        return $sql->get_result()->num_rows > 0;
     }
 
-    public static function create(array $data): void
+    public function detailpenyewa($user_plg)
     {
-        $stmt = db()->prepare('INSERT INTO penyewa (user_plg123, Sandi123, Nik123, nm_lngkp123, no_hp123, almt_lngkp123, ft_ktp, ft_sim_a) VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
-        $stmt->bind_param('ssssssss', $data['user_plg123'], $data['Sandi123'], $data['Nik123'], $data['nm_lngkp123'], $data['no_hp123'], $data['almt_lngkp123'], $data['ft_ktp'], $data['ft_sim_a']);
-        $stmt->execute();
+        $sql = $this->db->prepare("SELECT user_plg123, Nik123, nm_lngkp123, no_hp123, almt_lngkp123,
+            ft_ktp, ft_sim_a FROM penyewa WHERE user_plg123 = ?");
+        $sql->bind_param("s", $user_plg);
+        $sql->execute();
+        return $sql->get_result()->fetch_assoc();
     }
 
-    public static function update(string $oldUserPlg, array $data): void
+    public function simpan($data)
+    {
+        $sql = $this->db->prepare("INSERT INTO penyewa (user_plg123, Sandi123, Nik123, nm_lngkp123,
+            no_hp123, almt_lngkp123, ft_ktp, ft_sim_a) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+        $sql->bind_param("ssssssss", $data['user_plg123'], $data['Sandi123'], $data['Nik123'],
+            $data['nm_lngkp123'], $data['no_hp123'], $data['almt_lngkp123'], $data['ft_ktp'], $data['ft_sim_a']);
+        return $sql->execute();
+    }
+
+    public function UbahDtPenyewa($data)
     {
         if ($data['Sandi123'] !== '') {
-            $stmt = db()->prepare('UPDATE penyewa SET user_plg123=?, Sandi123=?, Nik123=?, nm_lngkp123=?, no_hp123=?, almt_lngkp123=?, ft_ktp=?, ft_sim_a=? WHERE user_plg123=?');
-            $stmt->bind_param('sssssssss', $data['user_plg123'], $data['Sandi123'], $data['Nik123'], $data['nm_lngkp123'], $data['no_hp123'], $data['almt_lngkp123'], $data['ft_ktp'], $data['ft_sim_a'], $oldUserPlg);
+            $sql = $this->db->prepare("UPDATE penyewa SET Sandi123 = ?, Nik123 = ?, nm_lngkp123 = ?,
+                no_hp123 = ?, almt_lngkp123 = ?, ft_ktp = ?, ft_sim_a = ? WHERE user_plg123 = ?");
+            $sql->bind_param("ssssssss", $data['Sandi123'], $data['Nik123'], $data['nm_lngkp123'],
+                $data['no_hp123'], $data['almt_lngkp123'], $data['ft_ktp'], $data['ft_sim_a'], $data['user_plg123']);
         } else {
-            $stmt = db()->prepare('UPDATE penyewa SET user_plg123=?, Nik123=?, nm_lngkp123=?, no_hp123=?, almt_lngkp123=?, ft_ktp=?, ft_sim_a=? WHERE user_plg123=?');
-            $stmt->bind_param('ssssssss', $data['user_plg123'], $data['Nik123'], $data['nm_lngkp123'], $data['no_hp123'], $data['almt_lngkp123'], $data['ft_ktp'], $data['ft_sim_a'], $oldUserPlg);
+            $sql = $this->db->prepare("UPDATE penyewa SET Nik123 = ?, nm_lngkp123 = ?,
+                no_hp123 = ?, almt_lngkp123 = ?, ft_ktp = ?, ft_sim_a = ? WHERE user_plg123 = ?");
+            $sql->bind_param("sssssss", $data['Nik123'], $data['nm_lngkp123'], $data['no_hp123'],
+                $data['almt_lngkp123'], $data['ft_ktp'], $data['ft_sim_a'], $data['user_plg123']);
         }
-        $stmt->execute();
+        $hasil = $sql->execute();
+        $sql->close();
+        return $hasil;
     }
 
-    public static function delete(string $userPlg): void
+    public function HapusDtPenyewa($user_plg)
     {
-        $stmt = db()->prepare('DELETE FROM penyewa WHERE user_plg123 = ?');
-        $stmt->bind_param('s', $userPlg);
-        $stmt->execute();
+        $sql = $this->db->prepare("DELETE FROM penyewa WHERE user_plg123 = ?");
+        $sql->bind_param("s", $user_plg);
+        $hasil = $sql->execute();
+        $sql->close();
+        return $hasil;
     }
 }

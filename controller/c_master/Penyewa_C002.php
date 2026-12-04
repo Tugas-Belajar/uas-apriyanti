@@ -1,106 +1,226 @@
 <?php
-declare(strict_types=1);
-
-require_once __DIR__ . '/../../model/m_master/Penyewa_M002.php';
-
-final class Penyewa_C002
+class Penyewa_C002 extends Controller
 {
-    public function index(): void
+    private $dokumen_ditolak = [];
+
+    public function __construct()
     {
-        $rows = Penyewa_M002::all();
-        $title = 'Data Penyewa';
-        require __DIR__ . '/../../view/v_master/penyewaview002.php';
+        parent::__construct();
+        $this->cek_login();
     }
 
-    public function form(?string $username = null): void
+    public function index()
     {
-        $data = $username ? Penyewa_M002::find($username) : null;
-        if ($username && !$data) {
-            http_response_code(404);
-            $this->flash('Data penyewa tidak ditemukan.', 'error');
-            $this->redirect('index.php');
-        }
-        $title = $data ? 'Ubah Data Penyewa' : 'Entri Data Penyewa';
-        require __DIR__ . '/../../view/v_master/' . ($data ? 'update_penyewaview002.php' : 'create_penyewaview002.php');
+        $info['nm_user'] = $this->nama_user();
+        $info['info_psn'] = $this->session->set_flashdata('pesan');
+        $info['judul'] = 'Data Penyewa';
+        $penyewa = $this->load->model('m_master/Penyewa_M002');
+        $dt['dtpenyewa'] = $penyewa->datapenyewa();
+        $this->load->view('layout/header', $info);
+        $this->load->view('layout/sidebar', $info);
+        $this->load->view('v_master/penyewaview002', $dt);
+        $this->load->view('layout/footer');
     }
 
-    public function save(): void
+    public function create_penyewa()
     {
-        $oldUsername = trim($_POST['old_user_plg123'] ?? '');
-        $data = [
-            'user_plg123' => trim($_POST['user_plg123'] ?? ''),
-            'Sandi123' => trim($_POST['Sandi123'] ?? ''),
-            'Nik123' => trim($_POST['Nik123'] ?? ''),
-            'nm_lngkp123' => trim($_POST['nm_lngkp123'] ?? ''),
-            'no_hp123' => trim($_POST['no_hp123'] ?? ''),
-            'almt_lngkp123' => trim($_POST['almt_lngkp123'] ?? ''),
-        ];
-        $errors = [];
-        foreach (['user_plg123', 'Nik123', 'nm_lngkp123', 'no_hp123', 'almt_lngkp123'] as $field) {
-            if ($data[$field] === '') $errors[] = 'Semua kolom wajib diisi.';
+        $info['nm_user'] = $this->nama_user();
+        $info['info_psn'] = $this->session->set_flashdata('pesan');
+        $info['judul'] = 'Entri Data Penyewa';
+        $this->load->view('layout/header', $info);
+        $this->load->view('layout/sidebar', $info);
+        $this->load->view('v_master/create_penyewaview002');
+        $this->load->view('layout/footer');
+    }
+
+    public function simpan()
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            redirect('Penyewa_C002/index');
         }
-        if ($oldUsername === '' && $data['Sandi123'] === '') $errors[] = 'Kata sandi wajib diisi untuk penyewa baru.';
-        if ($data['Nik123'] !== '' && !preg_match('/^[0-9]{16}$/', $data['Nik123'])) $errors[] = 'NIK harus terdiri dari 16 angka.';
-        if ($errors) {
-            $this->flash(implode(' ', array_unique($errors)), 'error');
-            $this->redirect($oldUsername ? 'index.php?action=edit&user_plg123=' . rawurlencode($oldUsername) : 'index.php?action=create');
+        $penyewa = $this->load->model('m_master/Penyewa_M002');
+        $data = $this->data_form();
+
+        $error = $this->validasi($data, true);
+        if ($error === null && $penyewa->cekuser($data['user_plg123'])) {
+            $error = 'Username sudah terdaftar!';
+        }
+        if ($error !== null) {
+            $this->session->set_flashdata('pesan', $error);
+            redirect('Penyewa_C002/create_penyewa');
         }
 
-        $existing = $oldUsername ? Penyewa_M002::find($oldUsername) : null;
-        $data['ft_ktp'] = $existing['ft_ktp'] ?? null;
-        $data['ft_sim_a'] = $existing['ft_sim_a'] ?? null;
+        $data['ft_ktp']   = $this->upload_dokumen('ft_ktp');
+        $data['ft_sim_a'] = $this->upload_dokumen('ft_sim_a');
+        $data['Sandi123'] = password_hash($data['Sandi123'], PASSWORD_DEFAULT);
+
         try {
-            foreach (['ft_ktp', 'ft_sim_a'] as $field) {
-                $newFile = $this->upload($field);
-                if ($newFile !== null) {
-                    $oldFile = $data[$field];
-                    $data[$field] = $newFile;
-                    if ($oldFile) $this->removeUpload($oldFile);
+            $simpan = $penyewa->simpan($data);
+        } catch (mysqli_sql_exception $e) {
+            $simpan = false; // misalnya NIK sudah terdaftar
+        }
+
+        if ($simpan) {
+            $this->session->set_flashdata('pesan', 'Data penyewa berhasil disimpan!' . $this->info_dokumen());
+            redirect('Penyewa_C002/index');
+        }
+        $this->hapus_file($data['ft_ktp']);
+        $this->hapus_file($data['ft_sim_a']);
+        $this->session->set_flashdata('pesan', 'Data penyewa gagal disimpan! Pastikan NIK belum terdaftar.');
+        redirect('Penyewa_C002/create_penyewa');
+    }
+
+    public function edit($user_plg = null)
+    {
+        $info['nm_user'] = $this->nama_user();
+        $info['info_psn'] = $this->session->set_flashdata('pesan');
+        $info['judul'] = 'Ubah Data Penyewa';
+        $penyewa = $this->load->model('m_master/Penyewa_M002');
+        $dt['penyewa'] = $user_plg !== null ? $penyewa->detailpenyewa($user_plg) : null;
+        if (!$dt['penyewa']) {
+            $this->session->set_flashdata('pesan', 'Data penyewa tidak ditemukan!');
+            redirect('Penyewa_C002/index');
+        }
+        $this->load->view('layout/header', $info);
+        $this->load->view('layout/sidebar', $info);
+        $this->load->view('v_master/update_penyewaview002', $dt);
+        $this->load->view('layout/footer');
+    }
+
+    public function UpdatePenyewa()
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            redirect('Penyewa_C002/index');
+        }
+        $penyewa = $this->load->model('m_master/Penyewa_M002');
+        $data = $this->data_form();
+        $lama = $penyewa->detailpenyewa($data['user_plg123']);
+        if (!$lama) {
+            $this->session->set_flashdata('pesan', 'Data penyewa tidak ditemukan!');
+            redirect('Penyewa_C002/index');
+        }
+        $error = $this->validasi($data, false);
+        if ($error !== null) {
+            $this->session->set_flashdata('pesan', $error);
+            redirect('Penyewa_C002/edit/' . rawurlencode($data['user_plg123']));
+        }
+
+        $baru = [];
+        foreach (['ft_ktp', 'ft_sim_a'] as $field) {
+            $baru[$field] = $this->upload_dokumen($field);
+            $data[$field] = $baru[$field] ?? $lama[$field];
+        }
+        $data['Sandi123'] = $data['Sandi123'] !== '' ? password_hash($data['Sandi123'], PASSWORD_DEFAULT) : '';
+
+        try {
+            $simpan = $penyewa->UbahDtPenyewa($data);
+        } catch (mysqli_sql_exception $e) {
+            $simpan = false;
+        }
+
+        if ($simpan) {
+            foreach ($baru as $field => $file) {
+                if ($file !== null) {
+                    $this->hapus_file($lama[$field]);
                 }
             }
-            $data['Sandi123'] = $data['Sandi123'] !== '' ? password_hash($data['Sandi123'], PASSWORD_DEFAULT) : '';
-            if ($oldUsername) Penyewa_M002::update($oldUsername, $data); else Penyewa_M002::create($data);
-            $this->flash('Data penyewa berhasil disimpan.', 'success');
-        } catch (Throwable $e) {
-            $this->flash('Data gagal disimpan. Pastikan username belum digunakan dan ukuran berkas sesuai.', 'error');
-            $this->redirect($oldUsername ? 'index.php?action=edit&user_plg123=' . rawurlencode($oldUsername) : 'index.php?action=create');
+            $this->session->set_flashdata('pesan', 'Data penyewa berhasil diubah!' . $this->info_dokumen());
+            redirect('Penyewa_C002/index');
         }
-        $this->redirect('index.php');
+        foreach ($baru as $file) {
+            $this->hapus_file($file);
+        }
+        $this->session->set_flashdata('pesan', 'Data penyewa gagal diubah! Pastikan NIK belum dipakai penyewa lain.');
+        redirect('Penyewa_C002/edit/' . rawurlencode($data['user_plg123']));
     }
 
-    public function delete(): void
+    public function hapus()
     {
-        $username = trim($_POST['user_plg123'] ?? '');
-        if ($username !== '') {
-            $row = Penyewa_M002::find($username);
-            Penyewa_M002::delete($username);
-            if ($row) {
-                $this->removeUpload($row['ft_ktp'] ?? null);
-                $this->removeUpload($row['ft_sim_a'] ?? null);
-            }
-            $this->flash('Data penyewa berhasil dihapus.', 'success');
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            redirect('Penyewa_C002/index');
         }
-        $this->redirect('index.php');
+        $penyewa = $this->load->model('m_master/Penyewa_M002');
+        $user_plg = (string) $this->load->post('user_plg123');
+        $row = $penyewa->detailpenyewa($user_plg);
+        try {
+            $hapus = $row ? $penyewa->HapusDtPenyewa($user_plg) : false;
+        } catch (mysqli_sql_exception $e) {
+            $hapus = false; // misalnya penyewa masih punya data sewa
+        }
+        if ($hapus) {
+            $this->hapus_file($row['ft_ktp']);
+            $this->hapus_file($row['ft_sim_a']);
+            $this->session->set_flashdata('pesan', 'Data penyewa berhasil dihapus!');
+        } else {
+            $this->session->set_flashdata('pesan', 'Data penyewa gagal dihapus!');
+        }
+        redirect('Penyewa_C002/index');
     }
 
-    private function upload(string $field): ?string
+    private function data_form()
     {
-        if (!isset($_FILES[$field]) || $_FILES[$field]['error'] === UPLOAD_ERR_NO_FILE) return null;
+        return [
+            'user_plg123'   => trim((string) $this->load->post('user_plg123')),
+            'Sandi123'      => (string) $this->load->post('Sandi123'),
+            'Nik123'        => trim((string) $this->load->post('Nik123')),
+            'nm_lngkp123'   => trim((string) $this->load->post('nm_lngkp123')),
+            'no_hp123'      => trim((string) $this->load->post('no_hp123')),
+            'almt_lngkp123' => trim((string) $this->load->post('almt_lngkp123')),
+        ];
+    }
+
+    private function validasi($data, $baru)
+    {
+        foreach (['user_plg123', 'Nik123', 'nm_lngkp123', 'no_hp123', 'almt_lngkp123'] as $field) {
+            if ($data[$field] === '') return 'Semua kolom wajib diisi.';
+        }
+        if ($baru && strlen($data['Sandi123']) < 8) return 'Kata sandi minimal 8 karakter.';
+        if (!$baru && $data['Sandi123'] !== '' && strlen($data['Sandi123']) < 8) return 'Kata sandi minimal 8 karakter.';
+        if (!preg_match('/^[0-9]{16}$/', $data['Nik123'])) return 'NIK harus terdiri dari 16 angka.';
+        if (!preg_match('/^[A-Za-z0-9._-]{1,50}$/', $data['user_plg123'])) return 'Username hanya boleh huruf, angka, titik, garis bawah, atau tanda minus (maksimal 50 karakter).';
+        if (mb_strlen($data['nm_lngkp123']) > 100) return 'Nama lengkap maksimal 100 karakter.';
+        if (mb_strlen($data['no_hp123']) > 20) return 'Nomor HP maksimal 20 karakter.';
+        if (mb_strlen($data['almt_lngkp123']) > 20) return 'Alamat maksimal 20 karakter.';
+        return null;
+    }
+
+    // Foto KTP / SIM A disimpan di folder uploads/ (JPG/PNG, maksimal 3 MB).
+    private function upload_dokumen($field)
+    {
+        if (!isset($_FILES[$field]) || $_FILES[$field]['error'] === UPLOAD_ERR_NO_FILE) {
+            return null;
+        }
         $file = $_FILES[$field];
-        if ($file['error'] !== UPLOAD_ERR_OK || $file['size'] > 3 * 1024 * 1024) throw new RuntimeException('Upload gagal atau terlalu besar');
-        $mime = (new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);
+        $label = $field === 'ft_ktp' ? 'foto KTP' : 'foto SIM A';
         $types = ['image/jpeg' => 'jpg', 'image/png' => 'png'];
-        if (!isset($types[$mime])) throw new RuntimeException('Format file tidak didukung');
-        $name = bin2hex(random_bytes(12)) . '.' . $types[$mime];
-        if (!move_uploaded_file($file['tmp_name'], __DIR__ . '/../uploads/' . $name)) throw new RuntimeException('Gagal memindahkan file');
-        return $name;
+        $mime = $file['error'] === UPLOAD_ERR_OK ? (new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']) : '';
+        if ($file['error'] !== UPLOAD_ERR_OK || $file['size'] > 3 * 1024 * 1024 || !isset($types[$mime])) {
+            $this->dokumen_ditolak[] = $label;
+            return null;
+        }
+        $nama = bin2hex(random_bytes(12)) . '.' . $types[$mime];
+        $target = dirname(__DIR__, 2) . '/uploads/' . $nama;
+        if (!move_uploaded_file($file['tmp_name'], $target)) {
+            $this->dokumen_ditolak[] = $label;
+            return null;
+        }
+        return $nama;
     }
 
-    private function removeUpload(?string $name): void
+    private function info_dokumen()
     {
-        if ($name && is_file(__DIR__ . '/../uploads/' . basename($name))) @unlink(__DIR__ . '/../uploads/' . basename($name));
+        if (!$this->dokumen_ditolak) {
+            return '';
+        }
+        return ' Namun ' . implode(', ', $this->dokumen_ditolak)
+            . ' gagal disimpan (format JPG atau PNG, maksimal 3 MB).';
     }
 
-    private function flash(string $message, string $type): void { $_SESSION['flash'] = compact('message', 'type'); }
-    private function redirect(string $url): never { header('Location: ' . $url); exit; }
+    private function hapus_file($nama)
+    {
+        $folder = dirname(__DIR__, 2) . '/uploads/';
+        if (!empty($nama) && is_file($folder . basename($nama))) {
+            unlink($folder . basename($nama));
+        }
+    }
 }

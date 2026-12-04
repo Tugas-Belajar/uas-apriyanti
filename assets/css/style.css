@@ -1,0 +1,27 @@
+/* Gaya tampilan toko (mengikuti pola template E-Shopper pada Pertemuan 6).
+   Jika file css/js/lib asli dari eshopper-1.0.0 disalin ke folder assets/,
+   file ini boleh diganti dengan css/style.css milik template. */
+body { font-family: "Poppins", sans-serif; color: #6f6f6f; }
+h1, h2, h3, h4, h5, h6 { color: #1c1c1c; }
+.text-primary { color: #d19c97 !important; }
+.btn-primary, .bg-primary { background-color: #d19c97 !important; border-color: #d19c97 !important; color: #fff; }
+.btn-primary:hover { background-color: #c5837c !important; border-color: #c5837c !important; }
+.bg-secondary { background-color: #edf1ff !important; }
+.border { border-color: #edf1ff !important; }
+.font-weight-semi-bold { font-weight: 600 !important; }
+.font-weight-medium { font-weight: 500 !important; }
+.display-5 { font-size: 2.6rem; line-height: 1.2; }
+.navbar-light .navbar-nav .nav-link { padding: 20px 15px; color: #1c1c1c; }
+.navbar-light .navbar-nav .nav-link.active,
+.navbar-light .navbar-nav .nav-link:hover { color: #d19c97; }
+.carousel-item { position: relative; overflow: hidden; }
+.carousel-item img { position: absolute; width: 100%; height: 100%; object-fit: cover; }
+.carousel-caption { top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, .45); z-index: 1; }
+.section-title { position: relative; display: inline-block; }
+.section-title span { background: #fff; position: relative; z-index: 1; }
+.product-img img { height: 190px; object-fit: cover; transition: .4s; }
+.product-item:hover .product-img img { transform: scale(1.08); }
+.no-image { height: 190px; display: flex; align-items: center; justify-content: center; background: #edf1ff; font-size: 48px; color: #d19c97; }
+.back-to-top { position: fixed; right: 30px; bottom: 30px; z-index: 11; }
+#product-carousel .carousel-item { height: 360px; }
+@media (max-width: 575.98px) { .display-4 { font-size: 2rem; } .display-5 { font-size: 1.8rem; } }

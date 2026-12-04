@@ -1,14 +1,107 @@
-<?php require __DIR__ . '/../layout/header.php'; $editing = (bool)$data; ?>
-<section class="page-heading"><div><p class="eyebrow"><a href="index.php">DATA PENYEWA</a> <span> / </span> <?= $editing ? 'UBAH DATA' : 'PENDAFTARAN' ?></p><h1><?= e($title) ?></h1><p class="subheading">Lengkapi informasi di bawah dengan data yang valid.</p></div><a class="button secondary" href="index.php">← Kembali</a></section>
-<form class="panel form-panel" method="post" action="index.php?action=save" enctype="multipart/form-data">
-<div class="panel-head"><div><h2>Informasi Penyewa</h2><p><?= $editing ? 'Perbarui informasi akun dan dokumen.' : 'Buat akun penyewa baru di sistem.' ?></p></div><span class="required-note"><b>*</b> Wajib diisi</span></div>
-<div class="form-grid"><label>Username <b>*</b><input name="user_plg123" required maxlength="50" value="<?= e($data['user_plg123'] ?? '') ?>" placeholder="contoh: apriyanti002"><small>Digunakan sebagai identitas akun.</small></label>
-<label>Kata Sandi <?= $editing ? '' : '<b>*</b>' ?><input type="password" name="Sandi123" <?= $editing ? '' : 'required' ?> minlength="8" placeholder="<?= $editing ? 'Kosongkan jika tidak diubah' : 'Minimal 8 karakter' ?>"><small><?= $editing ? 'Isi hanya jika ingin mengganti kata sandi.' : 'Kata sandi disimpan dalam bentuk hash.' ?></small></label>
-<label>NIK <b>*</b><input name="Nik123" required inputmode="numeric" pattern="[0-9]{16}" maxlength="16" value="<?= e($data['Nik123'] ?? '') ?>" placeholder="16 digit NIK"><small>Masukkan tepat 16 angka.</small></label>
-<label>Nama Lengkap <b>*</b><input name="nm_lngkp123" required maxlength="100" value="<?= e($data['nm_lngkp123'] ?? '') ?>" placeholder="Nama sesuai kartu identitas"></label>
-<label>Nomor Handphone <b>*</b><input name="no_hp123" required type="tel" maxlength="20" value="<?= e($data['no_hp123'] ?? '') ?>" placeholder="08xxxxxxxxxx"></label>
-<label class="span-2">Alamat Lengkap <b>*</b><textarea name="almt_lngkp123" required maxlength="20" rows="3" placeholder="Maksimal 20 karakter"><?= e($data['almt_lngkp123'] ?? '') ?></textarea></label></div>
-<div class="upload-section"><div class="section-title"><span class="section-icon">▧</span><div><h3>Dokumen Identitas</h3><p>Unggah foto atau hasil pindai yang jelas (JPG/PNG, maksimal 3 MB per file).</p></div></div><div class="form-grid"><label class="upload-field">Foto KTP <span class="optional">OPSIONAL</span><input type="file" name="ft_ktp" accept="image/jpeg,image/png"><?php if (!empty($data['ft_ktp'])): ?><small>File saat ini: <a href="uploads/<?= rawurlencode($data['ft_ktp']) ?>" target="_blank">Lihat KTP</a></small><?php endif; ?></label><label class="upload-field">Foto SIM A/B <span class="optional">OPSIONAL</span><input type="file" name="ft_sim_a" accept="image/jpeg,image/png"><?php if (!empty($data['ft_sim_a'])): ?><small>File saat ini: <a href="uploads/<?= rawurlencode($data['ft_sim_a']) ?>" target="_blank">Lihat SIM</a></small><?php endif; ?></label></div></div>
-<?php if ($editing): ?><input type="hidden" name="old_user_plg123" value="<?= e($data['user_plg123']) ?>"><?php endif; ?>
-<div class="form-actions"><span><b>*</b> Pastikan data sudah benar sebelum disimpan.</span><div><a class="button secondary" href="index.php">Batal</a><button class="button primary" type="submit">✓ &nbsp;Simpan Data</button></div></div>
-</form><?php require __DIR__ . '/../layout/footer.php'; ?>
+<?php $ubah = true; ?>
+  <div class="content-wrapper">
+    <div class="content-header">
+      <div class="container-fluid">
+        <div class="row mb-2">
+          <div class="col-sm-6">
+            <h1 class="m-0">DATA PENYEWA</h1>
+          </div>
+          <div class="col-sm-6">
+            <ol class="breadcrumb float-sm-right">
+              <li class="breadcrumb-item">
+                <a href="<?= base_url('Penyewa_C002/index') ?>">Master Penyewa</a>
+              </li>
+              <li class="breadcrumb-item active">Ubah Penyewa</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Main Content -->
+    <section class="content">
+      <div class="container-fluid">
+
+        <div class="card card-primary">
+
+          <div class="card-header">
+            <h3 class="card-title">
+              <i class="fas fa-user"></i>
+              Form Ubah Data Penyewa
+            </h3>
+          </div>
+          <form action="<?= base_url('Penyewa_C002/UpdatePenyewa') ?>" method="post"
+            enctype="multipart/form-data">
+
+            <div class="card-body">
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label>Username</label>
+                      <input type="text" name="user_plg123" class="form-control" maxlength="50" pattern="[A-Za-z0-9._-]+" placeholder="contoh: apriyanti002"
+                        value="<?= e($penyewa['user_plg123'] ?? '') ?>" <?= $ubah ? 'readonly' : 'required' ?>>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label>Kata Sandi</label>
+                      <input type="password" name="Sandi123" class="form-control" minlength="8"
+                        placeholder="<?= $ubah ? 'Kosongkan jika tidak diubah' : 'Minimal 8 karakter' ?>" <?= $ubah ? '' : 'required' ?>>
+                      <small class="form-text text-muted">Kata sandi disimpan dalam bentuk hash.</small>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label>NIK</label>
+                      <input type="text" name="Nik123" class="form-control" inputmode="numeric" pattern="[0-9]{16}" maxlength="16"
+                        placeholder="16 digit NIK" value="<?= e($penyewa['Nik123'] ?? '') ?>" required>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label>Nama Lengkap</label>
+                      <input type="text" name="nm_lngkp123" class="form-control" maxlength="100" placeholder="Nama sesuai kartu identitas"
+                        value="<?= e($penyewa['nm_lngkp123'] ?? '') ?>" required>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label>Nomor Handphone</label>
+                      <input type="tel" name="no_hp123" class="form-control" maxlength="20" placeholder="08xxxxxxxxxx"
+                        value="<?= e($penyewa['no_hp123'] ?? '') ?>" required>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label>Alamat Lengkap</label>
+                      <input type="text" name="almt_lngkp123" class="form-control" maxlength="20" placeholder="Maksimal 20 karakter"
+                        value="<?= e($penyewa['almt_lngkp123'] ?? '') ?>" required>
+                    </div>
+                  </div>
+                  <?php foreach (['ft_ktp' => 'Foto KTP', 'ft_sim_a' => 'Foto SIM A'] as $ft => $label) : ?>
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label><?= $label ?></label>
+                      <input type="file" name="<?= $ft ?>" class="form-control" accept="image/jpeg,image/png">
+                      <small class="form-text text-muted">
+                        Opsional. Format JPG atau PNG (maks. 3 MB)<?= $ubah ? ', kosongkan jika tidak diubah' : '' ?>
+                      </small>
+                      <?php if (!empty($penyewa[$ft])) : ?>
+                        <a href="<?= base_url('uploads/' . rawurlencode($penyewa[$ft])) ?>" target="_blank">
+                          <img src="<?= base_url('uploads/' . rawurlencode($penyewa[$ft])) ?>" class="img-thumbnail mt-2" style="width: 140px;" alt="<?= $label ?>">
+                        </a>
+                      <?php endif; ?>
+                    </div>
+                  </div>
+                  <?php endforeach; ?>
+                </div>
+            </div>
+            <div class="card-footer">
+              <a href="<?= base_url('Penyewa_C002/index') ?>" class="btn btn-secondary">Batal</a>
+              <button type="submit" class="btn btn-primary float-right"><i class="fas fa-save"></i> Simpan Perubahan</button>
+            </div>
+          </form>
+        </div>
+
+      </div>
+    </section>
+  </div>
