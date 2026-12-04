@@ -20,4 +20,17 @@ Aplikasi PHP native dengan pola folder/class sesuai materi MVC dan akhiran NIM 0
 
 ## Nama tabel dan kolom
 
-Tabel: `penyewa`. Kolom: `username`, `password`, `nik`, `nm_lengkap`, `no_hp`, `alamat`, `foto_ktp`, `foto_sim`, dan `dibuat_pada`.
+Tabel: `penyewa`.
+
+| No. | Nama Field | Type | Length |
+|---|---|---|---|
+| 1 | `user_plg123` | Varchar | 50 |
+| 2 | `Sandi123` | Varchar | 225 |
+| 3 | `Nik123` | Varchar | 20 |
+| 4 | `nm_lngkp123` | Varchar | 100 |
+| 5 | `no_hp123` | Varchar | 20 |
+| 6 | `almt_lngkp123` | Varchar | 20 |
+| 7 | `ft_ktp` | Varchar | 255 |
+| 8 | `ft_sim_a` | Varchar | 255 |
+
+Jika tabel lama (kolom `username`, `password`, dst.) sudah ada, jalankan `migrasi_kolom_penyewa.sql` untuk mengganti nama kolom tanpa menghapus data.

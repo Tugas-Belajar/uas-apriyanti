@@ -8,7 +8,7 @@ $action = $_GET['action'] ?? 'index';
 try {
     switch ($action) {
         case 'create': $controller->form(); break;
-        case 'edit': $controller->form($_GET['username'] ?? ''); break;
+        case 'edit': $controller->form($_GET['user_plg123'] ?? ''); break;
         case 'save': if ($_SERVER['REQUEST_METHOD'] === 'POST') $controller->save(); else header('Location: index.php'); break;
         case 'delete': if ($_SERVER['REQUEST_METHOD'] === 'POST') $controller->delete(); else header('Location: index.php'); break;
         default: $controller->index();

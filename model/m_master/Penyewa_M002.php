@@ -7,14 +7,14 @@ final class Penyewa_M002
 {
     public static function all(): array
     {
-        $result = db()->query('SELECT username, nik, nm_lengkap, no_hp, alamat, foto_ktp, foto_sim FROM penyewa ORDER BY nm_lengkap');
+        $result = db()->query('SELECT user_plg123, Nik123, nm_lngkp123, no_hp123, almt_lngkp123, ft_ktp, ft_sim_a FROM penyewa ORDER BY nm_lngkp123');
         return $result->fetch_all(MYSQLI_ASSOC);
     }
 
-    public static function find(string $username): ?array
+    public static function find(string $userPlg): ?array
     {
-        $stmt = db()->prepare('SELECT * FROM penyewa WHERE username = ?');
-        $stmt->bind_param('s', $username);
+        $stmt = db()->prepare('SELECT * FROM penyewa WHERE user_plg123 = ?');
+        $stmt->bind_param('s', $userPlg);
         $stmt->execute();
         $row = $stmt->get_result()->fetch_assoc();
         return $row ?: null;
@@ -22,27 +22,27 @@ final class Penyewa_M002
 
     public static function create(array $data): void
     {
-        $stmt = db()->prepare('INSERT INTO penyewa (username, password, nik, nm_lengkap, no_hp, alamat, foto_ktp, foto_sim) VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
-        $stmt->bind_param('ssssssss', $data['username'], $data['password'], $data['nik'], $data['nm_lengkap'], $data['no_hp'], $data['alamat'], $data['foto_ktp'], $data['foto_sim']);
+        $stmt = db()->prepare('INSERT INTO penyewa (user_plg123, Sandi123, Nik123, nm_lngkp123, no_hp123, almt_lngkp123, ft_ktp, ft_sim_a) VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
+        $stmt->bind_param('ssssssss', $data['user_plg123'], $data['Sandi123'], $data['Nik123'], $data['nm_lngkp123'], $data['no_hp123'], $data['almt_lngkp123'], $data['ft_ktp'], $data['ft_sim_a']);
         $stmt->execute();
     }
 
-    public static function update(string $oldUsername, array $data): void
+    public static function update(string $oldUserPlg, array $data): void
     {
-        if ($data['password'] !== '') {
-            $stmt = db()->prepare('UPDATE penyewa SET username=?, password=?, nik=?, nm_lengkap=?, no_hp=?, alamat=?, foto_ktp=?, foto_sim=? WHERE username=?');
-            $stmt->bind_param('sssssssss', $data['username'], $data['password'], $data['nik'], $data['nm_lengkap'], $data['no_hp'], $data['alamat'], $data['foto_ktp'], $data['foto_sim'], $oldUsername);
+        if ($data['Sandi123'] !== '') {
+            $stmt = db()->prepare('UPDATE penyewa SET user_plg123=?, Sandi123=?, Nik123=?, nm_lngkp123=?, no_hp123=?, almt_lngkp123=?, ft_ktp=?, ft_sim_a=? WHERE user_plg123=?');
+            $stmt->bind_param('sssssssss', $data['user_plg123'], $data['Sandi123'], $data['Nik123'], $data['nm_lngkp123'], $data['no_hp123'], $data['almt_lngkp123'], $data['ft_ktp'], $data['ft_sim_a'], $oldUserPlg);
         } else {
-            $stmt = db()->prepare('UPDATE penyewa SET username=?, nik=?, nm_lengkap=?, no_hp=?, alamat=?, foto_ktp=?, foto_sim=? WHERE username=?');
-            $stmt->bind_param('ssssssss', $data['username'], $data['nik'], $data['nm_lengkap'], $data['no_hp'], $data['alamat'], $data['foto_ktp'], $data['foto_sim'], $oldUsername);
+            $stmt = db()->prepare('UPDATE penyewa SET user_plg123=?, Nik123=?, nm_lngkp123=?, no_hp123=?, almt_lngkp123=?, ft_ktp=?, ft_sim_a=? WHERE user_plg123=?');
+            $stmt->bind_param('ssssssss', $data['user_plg123'], $data['Nik123'], $data['nm_lngkp123'], $data['no_hp123'], $data['almt_lngkp123'], $data['ft_ktp'], $data['ft_sim_a'], $oldUserPlg);
         }
         $stmt->execute();
     }
 
-    public static function delete(string $username): void
+    public static function delete(string $userPlg): void
     {
-        $stmt = db()->prepare('DELETE FROM penyewa WHERE username = ?');
-        $stmt->bind_param('s', $username);
+        $stmt = db()->prepare('DELETE FROM penyewa WHERE user_plg123 = ?');
+        $stmt->bind_param('s', $userPlg);
         $stmt->execute();
     }
 }
